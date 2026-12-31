@@ -9,7 +9,6 @@ import {
   getIsoWeekDateRange,
   makeWeekId,
 } from '../lib/calculations';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface WeekSelectorBarProps {
   year: number;
@@ -143,8 +142,6 @@ export const WeekSelectorBar: React.FC<WeekSelectorBarProps> = ({
               <span>Load Stall Roster</span>
             </button>
           )}
-
-          <PWAInstallButton className="rounded-xl" />
         </div>
       </div>
     </section>

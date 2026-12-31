@@ -62,6 +62,7 @@ import { SettingsAndRosterModal } from './components/SettingsAndRosterModal';
 import { VendorKioskView } from './components/VendorKioskView';
 import { VendorManagerView } from './components/VendorManagerView';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallButton } from './components/PWAInstallButton';
 
 export default function App() {
   const [session, setSession] = useState<PortalSession>(
@@ -614,8 +615,9 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Zone 3: Primary Action + Lock */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Zone 3: Install App + Primary Action + Lock */}
+          <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton compactOnMobile />
             <button
               type="button"
               onClick={() => {
