@@ -11,7 +11,7 @@ import {
   calculateVendorFinancials,
   calculateWeeklySummary,
   formatCurrency,
-  formatShortDate,
+  formatWeekRange,
   getIsoWeekDateRange,
 } from '../lib/calculations';
 import { exportConsolidatedCsv, exportConsolidatedPdf } from '../lib/pdfExport';
@@ -75,7 +75,7 @@ export const ConsolidatedReportModal: React.FC<ConsolidatedReportModalProps> = (
               Consolidated Sales & VAT Pot Report
             </h2>
             <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-              Week {weekNumber}, {year} · {formatShortDate(startDate)} – {formatShortDate(endDate)}
+              Week {weekNumber}, {year} · {formatWeekRange(startDate, endDate)}
             </p>
           </div>
           <div className="flex items-center gap-2">

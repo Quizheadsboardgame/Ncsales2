@@ -3,7 +3,8 @@ export type VatTreatment = 'exclusive' | 'inclusive';
 export type PaymentStatus = 'pending' | 'partial' | 'paid';
 
 export interface StallSettings {
-  ownerId: string;
+  stallId: string;
+  accessKey: string;
   stallName: string;
   ownerName: string;
   contactEmail: string;
@@ -13,13 +14,13 @@ export interface StallSettings {
   defaultCommissionRate: number;
   vatRate: number;
   vatTreatment: VatTreatment;
-  ownerPin: string;
   rosterSeeded: boolean;
 }
 
 export interface VendorRosterItem {
   id: string;
-  ownerId: string;
+  stallId: string;
+  accessKey: string;
   vendorName: string;
   boothOrSpace: string;
   contactInfo: string;
@@ -30,7 +31,8 @@ export interface VendorRosterItem {
 
 export interface WeekLedgerMeta {
   id: string;
-  ownerId: string;
+  stallId: string;
+  accessKey: string;
   year: number;
   weekNumber: number;
   notes: string;
@@ -39,7 +41,8 @@ export interface WeekLedgerMeta {
 
 export interface VendorLedgerEntry {
   id: string;
-  ownerId: string;
+  stallId: string;
+  accessKey: string;
   weekId: string;
   vendorName: string;
   boothOrSpace: string;
@@ -91,9 +94,9 @@ export interface WeeklySummary {
 }
 
 export type PortalSession =
-  | { mode: 'owner' }
   | { mode: 'locked' }
-  | { mode: 'vendor'; vendorName: string };
+  | { mode: 'owner'; stallId: string; accessKey: string }
+  | { mode: 'vendor'; stallId: string; vendorName: string };
 
 /**
  * Verbatim validation bounds synchronized with firebase-blueprint.json & firestore.rules
@@ -118,7 +121,6 @@ export const SCHEMA_LIMITS = {
   MONEY_MAX: 10_000_000,
   PERCENT_MAX: 100,
   PIN_REGEX: /^$|^[0-9]{4,8}$/,
-  OWNER_PIN_REGEX: /^[0-9]{4,8}$/,
   ID_REGEX: /^[a-zA-Z0-9_\-]+$/,
 } as const;
 
@@ -137,7 +139,7 @@ export const DEFAULT_ROSTER_SEED: Array<{
   { vendorName: 'Issac', pin: '1008', boothOrSpace: 'Showcase E' },
 ];
 
-export const DEFAULT_SETTINGS_TEMPLATE: Omit<StallSettings, 'ownerId'> = {
+export const DEFAULT_SETTINGS_TEMPLATE: Omit<StallSettings, 'stallId' | 'accessKey'> = {
   stallName: 'Newtons Collectables Pokémon Stall',
   ownerName: 'Stall Manager',
   contactEmail: 'stall@newtonscollectables.com',
@@ -147,6 +149,5 @@ export const DEFAULT_SETTINGS_TEMPLATE: Omit<StallSettings, 'ownerId'> = {
   defaultCommissionRate: 10,
   vatRate: 20,
   vatTreatment: 'exclusive',
-  ownerPin: '0907',
   rosterSeeded: false,
 };

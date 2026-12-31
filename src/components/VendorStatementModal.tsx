@@ -4,7 +4,7 @@ import { StallSettings, VendorLedgerEntry } from '../types/ledger';
 import {
   calculateVendorFinancials,
   formatCurrency,
-  formatShortDate,
+  formatWeekRange,
   getIsoWeekDateRange,
 } from '../lib/calculations';
 import { exportVendorStatementPdf } from '../lib/pdfExport';
@@ -39,7 +39,7 @@ export const VendorStatementModal: React.FC<VendorStatementModalProps> = ({
           <div className="min-w-0">
             <h2 className="text-base font-bold truncate">Vendor Payout Statement</h2>
             <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-              Week {weekNumber}, {year} · {formatShortDate(startDate)} – {formatShortDate(endDate)}
+              Week {weekNumber}, {year} · {formatWeekRange(startDate, endDate)}
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">

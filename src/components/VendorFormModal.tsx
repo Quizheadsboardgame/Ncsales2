@@ -8,6 +8,7 @@ import {
 } from '../types/ledger';
 import { VendorFormPayload } from '../lib/firestoreLedger';
 import { calculateVendorFinancials, formatCurrency } from '../lib/calculations';
+import { verifyOwnerPin } from '../lib/pinAuth';
 
 interface VendorFormModalProps {
   isOpen: boolean;
@@ -113,6 +114,10 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
     const cleanPin = pin.replace(/\D/g, '');
     if (cleanPin.length > 0 && cleanPin.length < 4) {
       setError('Vendor PIN must be 4 to 8 digits, or left blank.');
+      return;
+    }
+    if (cleanPin && verifyOwnerPin(cleanPin)) {
+      setError('That PIN is reserved for owner access. Please choose another.');
       return;
     }
 
@@ -221,15 +226,15 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Vendor Kiosk PIN (4–8 digits, optional)
+                Vendor Statement PIN (4–8 digits, optional)
               </label>
               <input
-                type="text"
+                type="password"
                 inputMode="numeric"
                 maxLength={SCHEMA_LIMITS.PIN_MAX}
                 value={pin}
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))}
-                placeholder="e.g. 1007"
+                placeholder="Optional"
                 className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
               />
             </div>

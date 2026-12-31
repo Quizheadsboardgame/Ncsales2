@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   FileDown,
   FileSpreadsheet,
@@ -37,19 +37,66 @@ const NumericCellInput: React.FC<NumericCellInputProps> = ({
   className = '',
 }) => {
   const [draft, setDraft] = useState<string>(value === 0 ? '' : String(value));
+  const draftRef = useRef<string>(draft);
+  const onCommitRef = useRef(onCommit);
+  const isFocusedRef = useRef(false);
+  const debounceRef = useRef<number | null>(null);
+  const lastCommittedRef = useRef<number>(value);
+
+  onCommitRef.current = onCommit;
 
   useEffect(() => {
-    setDraft(value === 0 ? '' : String(value));
+    lastCommittedRef.current = value;
+    if (!isFocusedRef.current) {
+      const nextDisplay = value === 0 ? '' : String(value);
+      draftRef.current = nextDisplay;
+      setDraft(nextDisplay);
+    }
   }, [value]);
 
-  const commit = () => {
-    const parsed = draft.trim() === '' ? 0 : Number(draft);
-    const safe = Number.isFinite(parsed) && parsed >= 0 ? Number(parsed.toFixed(2)) : value;
-    setDraft(safe === 0 ? '' : String(safe));
-    if (safe !== value) {
-      onCommit(safe);
+  const parseDraft = (raw: string): number => {
+    const parsed = raw.trim() === '' ? 0 : Number(raw);
+    return Number.isFinite(parsed) && parsed >= 0
+      ? Number(parsed.toFixed(2))
+      : lastCommittedRef.current;
+  };
+
+  const commitValue = (raw: string, normalizeDisplay: boolean) => {
+    if (debounceRef.current) {
+      window.clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+    const safe = parseDraft(raw);
+    if (normalizeDisplay) {
+      const nextDisplay = safe === 0 ? '' : String(safe);
+      draftRef.current = nextDisplay;
+      setDraft(nextDisplay);
+    }
+    if (safe !== lastCommittedRef.current) {
+      lastCommittedRef.current = safe;
+      onCommitRef.current(safe);
     }
   };
+
+  useEffect(() => {
+    const flushPending = () => {
+      if (debounceRef.current !== null || isFocusedRef.current) {
+        commitValue(draftRef.current, false);
+      }
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        flushPending();
+      }
+    };
+    window.addEventListener('pagehide', flushPending);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.removeEventListener('pagehide', flushPending);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      flushPending();
+    };
+  }, []);
 
   return (
     <div className="relative flex items-center">
@@ -66,13 +113,34 @@ const NumericCellInput: React.FC<NumericCellInputProps> = ({
         aria-label={ariaLabel}
         value={draft}
         placeholder="0.00"
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
+        onFocus={() => {
+          isFocusedRef.current = true;
+        }}
+        onChange={(e) => {
+          const nextRaw = e.target.value;
+          draftRef.current = nextRaw;
+          setDraft(nextRaw);
+          if (debounceRef.current) window.clearTimeout(debounceRef.current);
+          debounceRef.current = window.setTimeout(() => {
+            commitValue(nextRaw, false);
+          }, 800);
+        }}
+        onBlur={() => {
+          isFocusedRef.current = false;
+          commitValue(draftRef.current, true);
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
             (e.target as HTMLInputElement).blur();
           } else if (e.key === 'Escape') {
-            setDraft(value === 0 ? '' : String(value));
+            if (debounceRef.current) {
+              window.clearTimeout(debounceRef.current);
+              debounceRef.current = null;
+            }
+            const resetDisplay = value === 0 ? '' : String(value);
+            draftRef.current = resetDisplay;
+            setDraft(resetDisplay);
+            isFocusedRef.current = false;
             (e.target as HTMLInputElement).blur();
           }
         }}

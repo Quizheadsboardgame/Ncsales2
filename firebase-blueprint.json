@@ -1,89 +1,76 @@
 {
   "entities": {
-    "UserWorkspace": {
-      "title": "UserWorkspace",
-      "description": "Private stall settings, VAT configuration, and owner lock PIN for a stall manager account.",
+    "StallWorkspace": {
+      "title": "StallWorkspace",
+      "description": "Shared PIN-protected stall settings, VAT configuration, and seed sentinel synced across devices.",
       "type": "object",
       "properties": {
-        "ownerId": {
+        "stallId": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Authenticated Firebase UID of the stall owner."
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accessKey": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
         },
         "stallName": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 120,
-          "description": "Display name of the collectibles stall."
+          "maxLength": 120
         },
         "ownerName": {
           "type": "string",
           "minLength": 0,
-          "maxLength": 100,
-          "description": "Name of the stall manager or owner."
+          "maxLength": 100
         },
         "contactEmail": {
           "type": "string",
           "minLength": 0,
-          "maxLength": 160,
-          "description": "Stall contact email shown on PDF statements."
+          "maxLength": 160
         },
         "phone": {
           "type": "string",
           "minLength": 0,
-          "maxLength": 40,
-          "description": "Optional stall contact phone number."
+          "maxLength": 40
         },
         "payoutDetails": {
           "type": "string",
           "minLength": 0,
-          "maxLength": 200,
-          "description": "Standard payout method notes displayed on vendor statements."
+          "maxLength": 200
         },
         "currency": {
           "type": "string",
-          "enum": ["£", "$", "€"],
-          "description": "Currency symbol used across the ledger and PDF exports."
+          "enum": ["£", "$", "€"]
         },
         "defaultCommissionRate": {
-          "type": "number",
-          "description": "Default stall commission percentage (0 to 100)."
+          "type": "number"
         },
         "vatRate": {
-          "type": "number",
-          "description": "VAT rate percentage applied strictly to stall commission (0 to 100)."
+          "type": "number"
         },
         "vatTreatment": {
           "type": "string",
-          "enum": ["exclusive", "inclusive"],
-          "description": "Whether VAT is calculated exclusive of or inclusive within commission."
-        },
-        "ownerPin": {
-          "type": "string",
-          "minLength": 4,
-          "maxLength": 8,
-          "pattern": "^[0-9]{4,8}$",
-          "description": "Optional stall-side lock screen PIN for switching between owner and vendor portal mode."
+          "enum": ["exclusive", "inclusive"]
         },
         "rosterSeeded": {
-          "type": "boolean",
-          "description": "Sentinel flag ensuring default stall vendors are seeded at most once."
+          "type": "boolean"
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when the workspace was created."
+          "format": "date-time"
         },
         "updatedAt": {
           "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when the workspace was last updated."
+          "format": "date-time"
         }
       },
       "required": [
-        "ownerId",
+        "stallId",
+        "accessKey",
         "stallName",
         "ownerName",
         "contactEmail",
@@ -93,7 +80,6 @@
         "defaultCommissionRate",
         "vatRate",
         "vatTreatment",
-        "ownerPin",
         "rosterSeeded",
         "createdAt",
         "updatedAt"
@@ -101,14 +87,20 @@
     },
     "VendorRosterItem": {
       "title": "VendorRosterItem",
-      "description": "Persistent stall vendor roster template used to populate new weekly ledgers.",
+      "description": "Permanent stall vendor roster entry used to populate weekly ledgers.",
       "type": "object",
       "properties": {
-        "ownerId": {
+        "stallId": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accessKey": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
         },
         "vendorName": {
           "type": "string",
@@ -147,7 +139,8 @@
         }
       },
       "required": [
-        "ownerId",
+        "stallId",
+        "accessKey",
         "vendorName",
         "boothOrSpace",
         "contactInfo",
@@ -160,14 +153,20 @@
     },
     "WeekLedger": {
       "title": "WeekLedger",
-      "description": "Weekly ledger container tracking week metadata and VAT pot transfer status.",
+      "description": "Weekly Sunday-to-Saturday ledger container and VAT transfer status.",
       "type": "object",
       "properties": {
-        "ownerId": {
+        "stallId": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accessKey": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
         },
         "year": {
           "type": "number"
@@ -193,7 +192,8 @@
         }
       },
       "required": [
-        "ownerId",
+        "stallId",
+        "accessKey",
         "year",
         "weekNumber",
         "notes",
@@ -207,16 +207,22 @@
       "description": "Individual vendor weekly sales, commission, trade-in stock intake, cash withdrawals, deductions, and payout record.",
       "type": "object",
       "properties": {
-        "ownerId": {
+        "stallId": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
+        "accessKey": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
         "weekId": {
           "type": "string",
-          "minLength": 1,
-          "maxLength": 32,
+          "minLength": 6,
+          "maxLength": 10,
           "pattern": "^[0-9]{4}-W[0-9]{1,2}$"
         },
         "vendorName": {
@@ -302,7 +308,8 @@
         }
       },
       "required": [
-        "ownerId",
+        "stallId",
+        "accessKey",
         "weekId",
         "vendorName",
         "boothOrSpace",
@@ -324,24 +331,57 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "PinDirectoryEntry": {
+      "title": "PinDirectoryEntry",
+      "description": "Hash-keyed vendor PIN lookup entry mapping a SHA-256 PIN hash to a read-only vendor statement view.",
+      "type": "object",
+      "properties": {
+        "stallId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accessKey": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "vendorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["stallId", "accessKey", "vendorName", "updatedAt"]
     }
   },
   "firestore": {
-    "/users/{userId}": {
-      "schema": { "$ref": "#/entities/UserWorkspace" },
-      "description": "Private stall workspace settings and VAT configuration owned strictly by userId."
+    "/stalls/{stallId}": {
+      "schema": { "$ref": "#/entities/StallWorkspace" },
+      "description": "PIN-keyed stall workspace settings and VAT configuration."
     },
-    "/users/{userId}/roster/{rosterId}": {
+    "/stalls/{stallId}/roster/{rosterId}": {
       "schema": { "$ref": "#/entities/VendorRosterItem" },
-      "description": "Persistent vendor roster templates owned by userId."
+      "description": "Permanent stall vendor roster templates."
     },
-    "/users/{userId}/weeks/{weekId}": {
+    "/stalls/{stallId}/weeks/{weekId}": {
       "schema": { "$ref": "#/entities/WeekLedger" },
-      "description": "Weekly ledger records indexed by ISO week key (YYYY-W##)."
+      "description": "Weekly Sunday-to-Saturday ledger records."
     },
-    "/users/{userId}/weeks/{weekId}/vendors/{vendorId}": {
+    "/stalls/{stallId}/weeks/{weekId}/vendors/{vendorId}": {
       "schema": { "$ref": "#/entities/VendorLedgerEntry" },
-      "description": "Individual vendor sales and payout records for a specific week."
+      "description": "Individual vendor weekly sales and payout records."
+    },
+    "/pinDirectory/{pinHash}": {
+      "schema": { "$ref": "#/entities/PinDirectoryEntry" },
+      "description": "Non-enumerable hash-keyed vendor PIN directory."
     }
   }
 }

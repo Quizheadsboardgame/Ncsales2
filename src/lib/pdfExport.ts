@@ -6,6 +6,7 @@ import {
   calculateWeeklySummary,
   formatCurrency,
   formatShortDate,
+  formatWeekRange,
   getIsoWeekDateRange,
 } from './calculations';
 
@@ -65,7 +66,7 @@ export function exportConsolidatedPdf(
   doc.setFontSize(9.5);
   doc.setTextColor(203, 213, 225);
   doc.text(
-    `CONSOLIDATED WEEKLY SALES & VAT REPORT  •  Week ${weekNumber}, ${year} (${formatShortDate(startDate)} – ${formatShortDate(endDate)})`,
+    `CONSOLIDATED WEEKLY SALES & VAT REPORT  •  Week ${weekNumber}, ${year} (${formatWeekRange(startDate, endDate)})`,
     15,
     21.5
   );
@@ -326,7 +327,7 @@ export function exportVendorStatementPdf(
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(203, 213, 225);
-  doc.text(`${formatShortDate(startDate)} – ${formatShortDate(endDate)}`, 195, 21, {
+  doc.text(formatWeekRange(startDate, endDate), 195, 21, {
     align: 'right',
   });
   doc.text(`Issued: ${formatShortDate(new Date())}`, 195, 27.5, { align: 'right' });

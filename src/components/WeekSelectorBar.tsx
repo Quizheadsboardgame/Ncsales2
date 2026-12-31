@@ -3,6 +3,7 @@ import { Calendar, ChevronLeft, ChevronRight, Copy, RotateCcw } from 'lucide-rea
 import { WeekLedgerMeta } from '../types/ledger';
 import {
   formatShortDate,
+  formatWeekRange,
   getAdjacentWeek,
   getIsoWeek,
   getIsoWeekDateRange,
@@ -72,7 +73,7 @@ export const WeekSelectorBar: React.FC<WeekSelectorBarProps> = ({
 
           <div className="flex items-center gap-2 text-xs text-slate-500">
             <span className="font-medium text-slate-700 tabular-nums">
-              {formatShortDate(startDate)} – {formatShortDate(endDate)}
+              {formatWeekRange(startDate, endDate)}
             </span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">

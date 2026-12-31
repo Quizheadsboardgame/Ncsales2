@@ -8,19 +8,28 @@ import {
 } from '../types/ledger';
 
 /**
- * Returns the ISO 8601 week year and week number (1..53) for a given Date.
+ * Returns the Sunday-to-Saturday week year and week number (1..53) for a given Date.
+ * Each Sun–Sat week belongs to the year containing its middle day (Wednesday / Jan 4 rule).
  */
 export function getIsoWeek(date: Date = new Date()): { year: number; week: number } {
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-  const dayNum = d.getUTCDay() || 7;
-  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  const week = Math.ceil(((d.getTime() - yearStart.getTime()) / 86_400_000 + 1) / 7);
-  return { year: d.getUTCFullYear(), week };
+  const sunday = new Date(d);
+  sunday.setUTCDate(d.getUTCDate() - d.getUTCDay());
+
+  const wednesday = new Date(sunday);
+  wednesday.setUTCDate(sunday.getUTCDate() + 3);
+  const weekYear = wednesday.getUTCFullYear();
+
+  const jan4 = new Date(Date.UTC(weekYear, 0, 4));
+  const week1Sunday = new Date(jan4);
+  week1Sunday.setUTCDate(jan4.getUTCDate() - jan4.getUTCDay());
+
+  const week = Math.round((sunday.getTime() - week1Sunday.getTime()) / (7 * 86_400_000)) + 1;
+  return { year: weekYear, week };
 }
 
 /**
- * Returns how many ISO weeks exist in a given ISO week-numbering year (52 or 53).
+ * Returns how many Sunday-to-Saturday weeks exist in a given year (52 or 53).
  */
 export function getIsoWeeksInYear(year: number): number {
   const dec28 = new Date(Date.UTC(year, 11, 28));
@@ -28,19 +37,18 @@ export function getIsoWeeksInYear(year: number): number {
 }
 
 /**
- * Returns the Monday (startDate) and Sunday (endDate) UTC dates for an ISO year/week.
+ * Returns the Sunday (startDate) and Saturday (endDate) UTC dates for a year/week.
  */
 export function getIsoWeekDateRange(
   year: number,
   weekNumber: number
 ): { startDate: Date; endDate: Date } {
   const jan4 = new Date(Date.UTC(year, 0, 4));
-  const jan4Day = jan4.getUTCDay() || 7;
-  const week1Monday = new Date(jan4);
-  week1Monday.setUTCDate(jan4.getUTCDate() - jan4Day + 1);
+  const week1Sunday = new Date(jan4);
+  week1Sunday.setUTCDate(jan4.getUTCDate() - jan4.getUTCDay());
 
-  const startDate = new Date(week1Monday);
-  startDate.setUTCDate(week1Monday.getUTCDate() + (weekNumber - 1) * 7);
+  const startDate = new Date(week1Sunday);
+  startDate.setUTCDate(week1Sunday.getUTCDate() + (weekNumber - 1) * 7);
 
   const endDate = new Date(startDate);
   endDate.setUTCDate(startDate.getUTCDate() + 6);
@@ -74,6 +82,20 @@ export function formatShortDate(date: Date): string {
     year: 'numeric',
     timeZone: 'UTC',
   });
+}
+
+export function formatShortDateWithWeekday(date: Date): string {
+  return date.toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+export function formatWeekRange(startDate: Date, endDate: Date): string {
+  return `${formatShortDateWithWeekday(startDate)} – ${formatShortDateWithWeekday(endDate)}`;
 }
 
 export function formatCurrency(amount: number, currency: CurrencySymbol = '£'): string {
