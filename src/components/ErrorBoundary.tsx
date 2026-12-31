@@ -51,30 +51,30 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0">
+        <div className="min-h-screen bg-[#090B10] text-slate-100 flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-[#11151E] border border-white/[0.09] rounded-2xl p-6 shadow-2xl">
+            <div className="flex items-center gap-3.5 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="font-display text-base font-bold text-white">
                   {this.state.isQuotaError ? 'Cloud Database Quota Reached' : 'Sync Interrupted'}
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-400">
                   {this.state.isQuotaError
                     ? 'Daily free-tier usage resets at midnight Pacific Time.'
                     : 'A database permission or connection error occurred.'}
                 </p>
               </div>
             </div>
-            <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 font-mono break-words mb-5">
+            <p className="text-xs text-slate-300 bg-[#090B10] border border-white/[0.08] rounded-xl p-3 font-mono break-words mb-5">
               {this.state.errorMessage}
             </p>
             <button
               type="button"
               onClick={this.handleReload}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold text-zinc-950 bg-amber-400 hover:bg-amber-300 rounded-xl transition-colors cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
               <span>Reload Ledger</span>

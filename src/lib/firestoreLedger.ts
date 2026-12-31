@@ -804,6 +804,88 @@ export async function addRosterVendor(
   }
 }
 
+export interface RosterVendorUpdateInput {
+  vendorName: string;
+  boothOrSpace: string;
+  contactInfo: string;
+  defaultCommissionRate: number;
+  pin: string;
+}
+
+export async function updateRosterVendor(
+  stallId: string,
+  accessKey: string,
+  rosterId: string,
+  updates: RosterVendorUpdateInput,
+  options?: {
+    previousName?: string;
+    previousPin?: string;
+    syncToWeek?: {
+      weekId: string;
+      matchingVendorId: string;
+    };
+  }
+): Promise<void> {
+  const path = `stalls/${stallId}/roster/${rosterId}`;
+  const cleanName = sanitizeText(updates.vendorName, SCHEMA_LIMITS.VENDOR_NAME_MAX) || 'Vendor';
+  const cleanBooth = sanitizeText(updates.boothOrSpace, SCHEMA_LIMITS.BOOTH_MAX);
+  const cleanContact = sanitizeText(updates.contactInfo, SCHEMA_LIMITS.CONTACT_MAX);
+  const cleanComm = sanitizePercent(updates.defaultCommissionRate);
+  const cleanPin = sanitizePin(updates.pin);
+
+  try {
+    const batch = writeBatch(db);
+
+    batch.update(doc(db, 'stalls', stallId, 'roster', rosterId), {
+      vendorName: cleanName,
+      boothOrSpace: cleanBooth,
+      contactInfo: cleanContact,
+      defaultCommissionRate: cleanComm,
+      pin: cleanPin,
+      updatedAt: serverTimestamp(),
+    });
+
+    if (options?.syncToWeek) {
+      batch.update(
+        doc(
+          db,
+          'stalls',
+          stallId,
+          'weeks',
+          options.syncToWeek.weekId,
+          'vendors',
+          options.syncToWeek.matchingVendorId
+        ),
+        {
+          vendorName: cleanName,
+          boothOrSpace: cleanBooth,
+          contactInfo: cleanContact,
+          commissionRate: cleanComm,
+          pin: cleanPin,
+          updatedAt: serverTimestamp(),
+        }
+      );
+    }
+
+    const oldPin = sanitizePin(options?.previousPin);
+    if (oldPin && oldPin !== cleanPin) {
+      batch.delete(doc(db, 'pinDirectory', hashVendorPin(oldPin)));
+    }
+    if (cleanPin) {
+      batch.set(doc(db, 'pinDirectory', hashVendorPin(cleanPin)), {
+        stallId,
+        accessKey,
+        vendorName: cleanName,
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
 export async function removeRosterVendor(
   stallId: string,
   rosterId: string,

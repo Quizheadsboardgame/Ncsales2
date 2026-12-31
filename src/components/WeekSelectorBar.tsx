@@ -9,6 +9,7 @@ import {
   getIsoWeekDateRange,
   makeWeekId,
 } from '../lib/calculations';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface WeekSelectorBarProps {
   year: number;
@@ -41,29 +42,29 @@ export const WeekSelectorBar: React.FC<WeekSelectorBarProps> = ({
   const hasPreviousSaved = savedWeeks.some((w) => w.year === prev.year && w.weekNumber === prev.week);
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-4 mb-6">
+    <section className="bg-[#11151E] border border-white/[0.08] rounded-2xl p-4 sm:p-5 mb-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="inline-flex items-center border border-slate-200 rounded-lg bg-slate-50 p-0.5">
+        <div className="flex items-center gap-4 flex-wrap">
+          <div className="inline-flex items-center border border-white/[0.10] rounded-xl bg-[#090B10] p-1">
             <button
               type="button"
               onClick={() => onSelectWeek(prev.year, prev.week)}
-              className="p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-md transition-colors cursor-pointer"
+              className="p-2 text-slate-400 hover:text-white hover:bg-[#19202F] rounded-lg transition-colors cursor-pointer"
               aria-label="Previous week"
               title={`Week ${prev.week}, ${prev.year}`}
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <div className="px-3 py-1 flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-amber-600 shrink-0" />
-              <span className="text-sm font-bold text-slate-900 whitespace-nowrap tabular-nums">
+            <div className="px-3.5 py-1 flex items-center gap-2.5">
+              <Calendar className="w-4 h-4 text-amber-400 shrink-0" />
+              <span className="font-display text-base font-extrabold text-white whitespace-nowrap tabular-nums tracking-tight">
                 Week {weekNumber}, {year}
               </span>
             </div>
             <button
               type="button"
               onClick={() => onSelectWeek(next.year, next.week)}
-              className="p-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-md transition-colors cursor-pointer"
+              className="p-2 text-slate-400 hover:text-white hover:bg-[#19202F] rounded-lg transition-colors cursor-pointer"
               aria-label="Next week"
               title={`Week ${next.week}, ${next.year}`}
             >
@@ -71,12 +72,14 @@ export const WeekSelectorBar: React.FC<WeekSelectorBarProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <span className="font-medium text-slate-700 tabular-nums">
+          <div className="flex items-center gap-2.5 text-xs text-slate-400">
+            <span className="font-semibold text-slate-200 tabular-nums">
               {formatWeekRange(startDate, endDate)}
             </span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">
+            <span aria-hidden="true" className="text-slate-600">
+              ·
+            </span>
+            <span className="tabular-nums text-slate-400">
               {vendorCount} {vendorCount === 1 ? 'vendor' : 'vendors'}
             </span>
           </div>
@@ -91,7 +94,7 @@ export const WeekSelectorBar: React.FC<WeekSelectorBarProps> = ({
                 const chosen = savedWeeks.find((w) => w.id === e.target.value);
                 if (chosen) onSelectWeek(chosen.year, chosen.weekNumber);
               }}
-              className="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500"
+              className="px-3.5 py-2 text-xs font-semibold text-slate-200 bg-[#090B10] border border-white/[0.10] hover:border-white/[0.18] rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400 transition-colors cursor-pointer"
             >
               <option value="" disabled>
                 Saved weeks ({savedWeeks.length})
@@ -111,7 +114,7 @@ export const WeekSelectorBar: React.FC<WeekSelectorBarProps> = ({
             <button
               type="button"
               onClick={() => onSelectWeek(current.year, current.week)}
-              className="px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3.5 py-2 text-xs font-semibold text-slate-200 bg-[#19202F] hover:bg-[#232D42] border border-white/[0.08] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Current Week
             </button>
@@ -122,7 +125,7 @@ export const WeekSelectorBar: React.FC<WeekSelectorBarProps> = ({
               type="button"
               disabled={isBusy}
               onClick={onRolloverPrevious}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-900 bg-amber-400 hover:bg-amber-500 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-zinc-950 bg-amber-400 hover:bg-amber-300 disabled:opacity-45 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Copy className="w-3.5 h-3.5" />
               <span>Roll Over Week {prev.week}</span>
@@ -134,12 +137,14 @@ export const WeekSelectorBar: React.FC<WeekSelectorBarProps> = ({
               type="button"
               disabled={isBusy}
               onClick={onLoadRoster}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1B2232] hover:bg-[#252F44] border border-white/[0.10] disabled:opacity-45 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Load Stall Roster</span>
             </button>
           )}
+
+          <PWAInstallButton className="rounded-xl" />
         </div>
       </div>
     </section>

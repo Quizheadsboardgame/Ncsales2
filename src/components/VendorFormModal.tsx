@@ -19,6 +19,9 @@ interface VendorFormModalProps {
   onSave: (payload: VendorFormPayload, alsoAddToRoster: boolean) => Promise<void>;
 }
 
+const INPUT_CLASS =
+  'w-full px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 bg-[#090B10] border border-white/[0.10] focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/20 rounded-xl transition-colors';
+
 export const VendorFormModal: React.FC<VendorFormModalProps> = ({
   isOpen,
   onClose,
@@ -154,21 +157,21 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 overflow-y-auto">
-      <div className="bg-white border border-slate-200 rounded-xl max-w-2xl w-full my-8 overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-4 shrink-0">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
+      <div className="bg-[#11151E] border border-white/[0.10] rounded-2xl max-w-2xl w-full my-8 overflow-hidden flex flex-col max-h-[90vh] shadow-[0_32px_90px_rgba(0,0,0,0.75)]">
+        <div className="px-6 py-4 bg-[#151A26] border-b border-white/[0.08] flex items-center justify-between gap-4 shrink-0">
           <div>
-            <h2 className="text-base font-bold">
+            <h2 className="font-display text-lg font-extrabold text-white tracking-tight">
               {vendorToEdit ? `Edit ${vendorToEdit.vendorName}` : `Add Vendor to Week ${weekNumber}`}
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Changes sync immediately across all signed-in devices.
+              Changes sync immediately across all connected devices.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg cursor-pointer"
+            className="p-1.5 text-slate-400 hover:text-white hover:bg-white/[0.08] rounded-lg cursor-pointer transition-colors"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -177,7 +180,7 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
 
         <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-6 flex-1">
           {error && (
-            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-300">
               {error}
             </div>
           )}
@@ -185,7 +188,7 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
           {/* Profile Fields */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                 Vendor Name *
               </label>
               <input
@@ -195,11 +198,11 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                 value={vendorName}
                 onChange={(e) => setVendorName(e.target.value)}
                 placeholder="e.g. Pete, Kieron, or New Seller"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                className={INPUT_CLASS}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                 Showcase / Booth Space
               </label>
               <input
@@ -208,11 +211,11 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                 value={boothOrSpace}
                 onChange={(e) => setBoothOrSpace(e.target.value)}
                 placeholder="e.g. Showcase A, Binder Wall"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                className={INPUT_CLASS}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                 Contact Info (Optional)
               </label>
               <input
@@ -221,11 +224,11 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                 value={contactInfo}
                 onChange={(e) => setContactInfo(e.target.value)}
                 placeholder="Phone, email, or handle"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                className={INPUT_CLASS}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                 Vendor Statement PIN (4–8 digits, optional)
               </label>
               <input
@@ -235,17 +238,19 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                 value={pin}
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))}
                 placeholder="Optional"
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                className={`${INPUT_CLASS} font-mono`}
               />
             </div>
           </div>
 
           {/* Financials */}
-          <div className="pt-4 border-t border-slate-200 space-y-4">
-            <h3 className="text-xs font-bold text-slate-900">Weekly Sales & Deductions</h3>
+          <div className="pt-5 border-t border-white/[0.08] space-y-4">
+            <h3 className="font-display text-sm font-bold text-white tracking-tight">
+              Weekly Sales & Deductions
+            </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                   Gross Sales ({cur})
                 </label>
                 <input
@@ -254,11 +259,11 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                   min="0"
                   value={grossSales}
                   onChange={(e) => setGrossSales(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                  className={`${INPUT_CLASS} font-mono tabular-nums`}
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                   Commission Rate (%)
                 </label>
                 <input
@@ -268,17 +273,17 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                   max="100"
                   value={commissionRate}
                   onChange={(e) => setCommissionRate(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                  className={`${INPUT_CLASS} font-mono tabular-nums`}
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                   Payment Status
                 </label>
                 <select
                   value={paymentStatus}
                   onChange={(e) => setPaymentStatus(e.target.value as PaymentStatus)}
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                  className={INPUT_CLASS}
                 >
                   <option value="pending">Pending</option>
                   <option value="partial">Partial</option>
@@ -289,7 +294,7 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-purple-800 mb-1.5">
+                <label className="block text-xs font-semibold text-violet-300 mb-1.5">
                   Trade-Ins Taken In ({cur}) — Stock Income
                 </label>
                 <input
@@ -298,11 +303,11 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                   min="0"
                   value={tradeTakenIn}
                   onChange={(e) => setTradeTakenIn(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                  className={`${INPUT_CLASS} font-mono tabular-nums`}
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                   Trade-In Notes
                 </label>
                 <input
@@ -311,12 +316,12 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                   value={tradeNotes}
                   onChange={(e) => setTradeNotes(e.target.value)}
                   placeholder="e.g. PSA 9 Charizard, binder trade"
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                  className={INPUT_CLASS}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-rose-700 mb-1.5">
+                <label className="block text-xs font-semibold text-rose-300 mb-1.5">
                   Cash Withdrawal from Till ({cur})
                 </label>
                 <input
@@ -325,11 +330,11 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                   min="0"
                   value={cashWithdrawal}
                   onChange={(e) => setCashWithdrawal(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                  className={`${INPUT_CLASS} font-mono tabular-nums`}
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                   Cash Withdrawal Notes
                 </label>
                 <input
@@ -338,12 +343,12 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                   value={cashWithdrawalNotes}
                   onChange={(e) => setCashWithdrawalNotes(e.target.value)}
                   placeholder="e.g. Cash taken Saturday close"
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                  className={INPUT_CLASS}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                   Other Deductions ({cur})
                 </label>
                 <input
@@ -352,11 +357,11 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                   min="0"
                   value={otherDeductions}
                   onChange={(e) => setOtherDeductions(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                  className={`${INPUT_CLASS} font-mono tabular-nums`}
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                   Deduction Notes
                 </label>
                 <input
@@ -365,27 +370,27 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                   value={deductionNotes}
                   onChange={(e) => setDeductionNotes(e.target.value)}
                   placeholder="e.g. Toploaders, grading fees"
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                  className={INPUT_CLASS}
                 />
               </div>
             </div>
           </div>
 
           {/* Settlement Reference & Notes */}
-          <div className="pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="pt-5 border-t border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                 Payment Date
               </label>
               <input
                 type="date"
                 value={paymentDate}
                 onChange={(e) => setPaymentDate(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                className={INPUT_CLASS}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                 Payment Reference
               </label>
               <input
@@ -394,11 +399,11 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                 value={paymentReference}
                 onChange={(e) => setPaymentReference(e.target.value)}
                 placeholder="e.g. Bank Transfer #4821"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                className={INPUT_CLASS}
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                 Statement Notes
               </label>
               <textarea
@@ -407,48 +412,48 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Optional note shown on the vendor's PDF payout statement..."
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+                className={INPUT_CLASS}
               />
             </div>
           </div>
 
           {!vendorToEdit && (
-            <label className="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer select-none">
+            <label className="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={alsoAddToRoster}
                 onChange={(e) => setAlsoAddToRoster(e.target.checked)}
-                className="w-4 h-4 rounded border-slate-300 accent-slate-900"
+                className="w-4 h-4 rounded border-white/20 accent-amber-400"
               />
               <span>Also save this vendor to my persistent Stall Roster for future weeks</span>
             </label>
           )}
 
           {/* Live Calculated Preview */}
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div className="bg-[#090B10] border border-white/[0.08] rounded-xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div>
-              <div className="text-slate-500">Commission</div>
-              <div className="font-mono tabular-nums font-bold text-amber-700 mt-0.5">
+              <div className="text-slate-400">Commission</div>
+              <div className="font-mono tabular-nums font-bold text-amber-300 mt-1 text-sm">
                 {formatCurrency(preview.commissionAmount, cur)}
               </div>
             </div>
             <div>
-              <div className="text-slate-500">After Comm</div>
-              <div className="font-mono tabular-nums font-semibold text-slate-900 mt-0.5">
+              <div className="text-slate-400">After Comm</div>
+              <div className="font-mono tabular-nums font-bold text-white mt-1 text-sm">
                 {formatCurrency(preview.netSalesAfterCommission, cur)}
               </div>
             </div>
             <div>
-              <div className="text-slate-500">VAT on Comm</div>
-              <div className="font-mono tabular-nums font-semibold text-blue-700 mt-0.5">
+              <div className="text-slate-400">VAT on Comm</div>
+              <div className="font-mono tabular-nums font-bold text-sky-300 mt-1 text-sm">
                 {formatCurrency(preview.vatAmount, cur)}
               </div>
             </div>
             <div>
-              <div className="text-slate-500">Net Payout</div>
+              <div className="text-slate-400">Net Payout</div>
               <div
-                className={`font-mono tabular-nums font-bold mt-0.5 ${
-                  preview.finalBalance < 0 ? 'text-rose-700' : 'text-emerald-700'
+                className={`font-mono tabular-nums font-extrabold mt-1 text-sm ${
+                  preview.finalBalance < 0 ? 'text-rose-400' : 'text-emerald-400'
                 }`}
               >
                 {formatCurrency(preview.finalBalance, cur)}
@@ -460,14 +465,14 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+              className="px-4 py-2.5 text-xs font-semibold text-slate-300 bg-[#19202F] hover:bg-[#222B3F] border border-white/[0.08] rounded-xl transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+              className="px-5 py-2.5 text-xs font-bold text-zinc-950 bg-amber-400 hover:bg-amber-300 disabled:opacity-45 rounded-xl transition-colors cursor-pointer"
             >
               {isSaving ? 'Saving...' : vendorToEdit ? 'Save Changes' : 'Add Vendor'}
             </button>
