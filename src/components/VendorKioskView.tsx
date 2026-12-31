@@ -42,9 +42,16 @@ export const VendorKioskView: React.FC<VendorKioskViewProps> = ({
     <div className="min-h-screen bg-[#090B10] bg-[radial-gradient(ellipse_75%_40%_at_50%_0%,rgba(251,191,36,0.08),transparent_65%)] text-slate-100 flex flex-col">
       <header className="bg-[#090B10]/85 backdrop-blur-xl border-b border-white/[0.08]">
         <div className="max-w-3xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-          <span className="font-display text-base font-extrabold tracking-tight text-white truncate">
-            {settings.stallName}
-          </span>
+          <div className="inline-flex items-center gap-2.5 min-w-0">
+            <img
+              src="/pwa-192x192.png"
+              alt="Newtons Collectables logo"
+              className="w-8 h-8 rounded-lg object-cover border border-white/15 shrink-0"
+            />
+            <span className="font-display text-base font-extrabold tracking-tight text-white truncate">
+              {settings.stallName}
+            </span>
+          </div>
           <button
             type="button"
             onClick={onLock}

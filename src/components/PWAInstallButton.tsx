@@ -79,10 +79,12 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         >
           <div className="bg-[#11151E] border border-white/[0.10] rounded-2xl max-w-md w-full my-8 overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.75)]">
             <div className="px-5 py-4 bg-[#151A26] border-b border-white/[0.08] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-400 flex items-center justify-center shrink-0">
-                  <Smartphone className="w-4 h-4" />
-                </div>
+              <div className="flex items-center gap-3">
+                <img
+                  src="/pwa-192x192.png"
+                  alt="NC Ledger app icon"
+                  className="w-10 h-10 rounded-xl object-cover border border-white/15 shrink-0"
+                />
                 <div>
                   <h2
                     id="pwa-install-title"

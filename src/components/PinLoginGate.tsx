@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Delete, Lock, Unlock } from 'lucide-react';
+import { Delete, Unlock } from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface PinLoginGateProps {
@@ -51,9 +51,16 @@ export const PinLoginGate: React.FC<PinLoginGateProps> = ({
     <div className="min-h-screen bg-[#090B10] bg-[radial-gradient(ellipse_75%_45%_at_50%_0%,rgba(251,191,36,0.10),transparent_65%)] text-slate-100 flex flex-col">
       <header className="border-b border-white/[0.08] bg-[#090B10]/80 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
-          <span className="font-display text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0">
-            Newtons Collectables
-          </span>
+          <div className="inline-flex items-center gap-3 shrink-0">
+            <img
+              src="/pwa-192x192.png"
+              alt="Newtons Collectables logo"
+              className="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0"
+            />
+            <span className="font-display text-lg font-extrabold tracking-tight text-white whitespace-nowrap">
+              Newtons Collectables
+            </span>
+          </div>
           <div className="flex items-center gap-4">
             <span className="text-xs font-medium text-slate-400 hidden sm:inline whitespace-nowrap">
               Weekly Stall Sales Ledger
@@ -66,9 +73,11 @@ export const PinLoginGate: React.FC<PinLoginGateProps> = ({
       <main className="flex-1 flex items-center justify-center p-6">
         <div className="max-w-[380px] w-full bg-[#11151E] border border-white/[0.09] rounded-2xl p-7 sm:p-8 shadow-[0_24px_80px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)]">
           <div className="flex items-center gap-3.5 mb-6">
-            <div className="w-11 h-11 rounded-xl bg-amber-400/12 border border-amber-400/25 text-amber-400 flex items-center justify-center shrink-0">
-              <Lock className="w-5 h-5" />
-            </div>
+            <img
+              src="/pwa-192x192.png"
+              alt="NC Sales Ledger"
+              className="w-12 h-12 rounded-xl object-cover border border-white/15 shadow-md shrink-0"
+            />
             <div>
               <h1 className="font-display text-xl font-extrabold tracking-tight text-white">
                 Enter Access PIN

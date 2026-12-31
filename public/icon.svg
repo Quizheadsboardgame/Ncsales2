@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="112" fill="#090B10"/>
-  <rect x="44" y="44" width="424" height="424" rx="80" fill="#11151E" stroke="#FACC15" stroke-opacity="0.35" stroke-width="8"/>
-  <rect x="92" y="92" width="328" height="328" rx="48" fill="#0D1018" stroke="#FACC15" stroke-width="14"/>
-  <!-- Stylized bold geometric N + Ledger bars in Bullion Gold -->
-  <path d="M150 344V168H188L268 286V168H306V344H268L188 226V344H150Z" fill="#FACC15"/>
-  <rect x="332" y="168" width="30" height="176" rx="8" fill="#F8FAFC" fill-opacity="0.92"/>
-  <rect x="332" y="168" width="30" height="54" rx="8" fill="#FACC15"/>
-</svg>

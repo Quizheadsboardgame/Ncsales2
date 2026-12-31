@@ -552,9 +552,14 @@ export default function App() {
               setIsVatReportOpen(false);
               setSettingsModalState((prev) => ({ ...prev, open: false }));
             }}
-            className="font-display text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 truncate max-w-[210px] sm:max-w-[300px]"
+            className="inline-flex items-center gap-3 font-display text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 max-w-[230px] sm:max-w-[330px]"
           >
-            {settings.stallName}
+            <img
+              src="/pwa-192x192.png"
+              alt="Newtons Collectables logo"
+              className="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0"
+            />
+            <span className="truncate">{settings.stallName}</span>
           </a>
 
           {/* Zone 2: Clean Single-Line Navigation Links */}
