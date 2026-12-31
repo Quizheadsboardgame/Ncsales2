@@ -1,0 +1,311 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidWeekId(id) {
+      return id is string && id.size() >= 6 && id.size() <= 10 && id.matches('^[0-9]{4}-W[0-9]{1,2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidMoney(val) {
+      return val is number && val >= 0 && val <= 10000000;
+    }
+
+    function isValidPercent(val) {
+      return val is number && val >= 0 && val <= 100;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidWorkspace(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'stallName', 'ownerName', 'contactEmail', 'phone',
+          'payoutDetails', 'currency', 'defaultCommissionRate', 'vatRate',
+          'vatTreatment', 'ownerPin', 'rosterSeeded', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'stallName', 'ownerName', 'contactEmail', 'phone',
+          'payoutDetails', 'currency', 'defaultCommissionRate', 'vatRate',
+          'vatTreatment', 'ownerPin', 'rosterSeeded', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.stallName is string && data.stallName.size() >= 1 && data.stallName.size() <= 120
+        && data.ownerName is string && data.ownerName.size() <= 100
+        && data.contactEmail is string && data.contactEmail.size() <= 160
+        && data.phone is string && data.phone.size() <= 40
+        && data.payoutDetails is string && data.payoutDetails.size() <= 200
+        && data.currency is string && data.currency in ['£', '$', '€']
+        && isValidPercent(data.defaultCommissionRate)
+        && isValidPercent(data.vatRate)
+        && data.vatTreatment is string && data.vatTreatment in ['exclusive', 'inclusive']
+        && data.ownerPin is string && data.ownerPin.size() >= 4 && data.ownerPin.size() <= 8 && data.ownerPin.matches('^[0-9]{4,8}$')
+        && data.rosterSeeded is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRosterItem(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'vendorName', 'boothOrSpace', 'contactInfo',
+          'defaultCommissionRate', 'pin', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'vendorName', 'boothOrSpace', 'contactInfo',
+          'defaultCommissionRate', 'pin', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.vendorName is string && data.vendorName.size() >= 1 && data.vendorName.size() <= 120
+        && data.boothOrSpace is string && data.boothOrSpace.size() <= 80
+        && data.contactInfo is string && data.contactInfo.size() <= 160
+        && isValidPercent(data.defaultCommissionRate)
+        && data.pin is string && data.pin.size() <= 8 && data.pin.matches('^$|^[0-9]{4,8}$')
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWeekLedger(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'year', 'weekNumber', 'notes', 'vatSavedConfirmed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'year', 'weekNumber', 'notes', 'vatSavedConfirmed', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.year is number && data.year >= 2000 && data.year <= 2100
+        && data.weekNumber is number && data.weekNumber >= 1 && data.weekNumber <= 53
+        && data.notes is string && data.notes.size() <= 1000
+        && data.vatSavedConfirmed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVendorEntry(data, userId, weekId) {
+      return data.keys().hasAll([
+          'ownerId', 'weekId', 'vendorName', 'boothOrSpace', 'contactInfo',
+          'grossSales', 'commissionRate', 'tradeTakenIn', 'tradeNotes',
+          'cashWithdrawal', 'cashWithdrawalNotes', 'otherDeductions',
+          'deductionNotes', 'paymentStatus', 'paymentDate', 'paymentReference',
+          'notes', 'pin', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'weekId', 'vendorName', 'boothOrSpace', 'contactInfo',
+          'grossSales', 'commissionRate', 'tradeTakenIn', 'tradeNotes',
+          'cashWithdrawal', 'cashWithdrawalNotes', 'otherDeductions',
+          'deductionNotes', 'paymentStatus', 'paymentDate', 'paymentReference',
+          'notes', 'pin', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.weekId is string && data.weekId == weekId && isValidWeekId(data.weekId)
+        && data.vendorName is string && data.vendorName.size() >= 1 && data.vendorName.size() <= 120
+        && data.boothOrSpace is string && data.boothOrSpace.size() <= 80
+        && data.contactInfo is string && data.contactInfo.size() <= 160
+        && isValidMoney(data.grossSales)
+        && isValidPercent(data.commissionRate)
+        && isValidMoney(data.tradeTakenIn)
+        && data.tradeNotes is string && data.tradeNotes.size() <= 500
+        && isValidMoney(data.cashWithdrawal)
+        && data.cashWithdrawalNotes is string && data.cashWithdrawalNotes.size() <= 500
+        && isValidMoney(data.otherDeductions)
+        && data.deductionNotes is string && data.deductionNotes.size() <= 500
+        && data.paymentStatus is string && data.paymentStatus in ['pending', 'partial', 'paid']
+        && data.paymentDate is string && data.paymentDate.size() <= 32
+        && data.paymentReference is string && data.paymentReference.size() <= 120
+        && data.notes is string && data.notes.size() <= 1000
+        && data.pin is string && data.pin.size() <= 8 && data.pin.matches('^$|^[0-9]{4,8}$')
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. User Workspace Settings (PII & Owner Config strictly isolated to owner)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidWorkspace(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidWorkspace(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update stall settings & VAT config
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'stallName', 'ownerName', 'contactEmail', 'phone', 'payoutDetails',
+            'currency', 'defaultCommissionRate', 'vatRate', 'vatTreatment', 'updatedAt'
+          ]) ||
+          // Action: Quick VAT settings adjustment
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'vatRate', 'vatTreatment', 'updatedAt'
+          ]) ||
+          // Action: Update Owner Lock PIN
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'ownerPin', 'updatedAt'
+          ]) ||
+          // Action: Mark initial default roster seeded
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'rosterSeeded', 'updatedAt'
+          ])
+        );
+      allow delete: if false;
+
+      // 2. Vendor Roster Subcollection
+      match /roster/{rosterId} {
+        allow get: if isOwner(userId)
+          && isValidId(rosterId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(rosterId)
+          && isValidRosterItem(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && getAfter(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+        allow update: if isOwner(userId)
+          && isValidId(rosterId)
+          && isValidRosterItem(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Edit vendor roster details
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'vendorName', 'boothOrSpace', 'contactInfo', 'defaultCommissionRate',
+              'pin', 'sortOrder', 'updatedAt'
+            ]) ||
+            // Action: Update vendor PIN only
+            incoming().diff(existing()).affectedKeys().hasOnly(['pin', 'updatedAt'])
+          )
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+        allow delete: if isOwner(userId)
+          && isValidId(rosterId)
+          && existing().ownerId == request.auth.uid
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+      }
+
+      // 3. Weekly Ledger Subcollection
+      match /weeks/{weekId} {
+        allow get: if isOwner(userId)
+          && isValidWeekId(weekId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidWeekId(weekId)
+          && isValidWeekLedger(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && getAfter(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+        allow update: if isOwner(userId)
+          && isValidWeekId(weekId)
+          && isValidWeekLedger(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().year == existing().year
+          && incoming().weekNumber == existing().weekNumber
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Toggle VAT transferred confirmation
+            incoming().diff(existing()).affectedKeys().hasOnly(['vatSavedConfirmed', 'updatedAt']) ||
+            // Action: Update weekly ledger notes
+            incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'updatedAt'])
+          )
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+        allow delete: if isOwner(userId)
+          && isValidWeekId(weekId)
+          && existing().ownerId == request.auth.uid
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+
+        // 4. Weekly Vendor Ledger Entries Subcollection
+        match /vendors/{vendorId} {
+          allow get: if isOwner(userId)
+            && isValidWeekId(weekId)
+            && isValidId(vendorId)
+            && get(/databases/$(database)/documents/users/$(userId)/weeks/$(weekId)).data.ownerId == request.auth.uid;
+          allow list: if isOwner(userId)
+            && isValidWeekId(weekId)
+            && resource.data.ownerId == request.auth.uid;
+          allow create: if isOwner(userId)
+            && isValidWeekId(weekId)
+            && isValidId(vendorId)
+            && isValidVendorEntry(incoming(), userId, weekId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && existsAfter(/databases/$(database)/documents/users/$(userId)/weeks/$(weekId))
+            && getAfter(/databases/$(database)/documents/users/$(userId)/weeks/$(weekId)).data.ownerId == request.auth.uid;
+          allow update: if isOwner(userId)
+            && isValidWeekId(weekId)
+            && isValidId(vendorId)
+            && isValidVendorEntry(incoming(), userId, weekId)
+            && incoming().ownerId == existing().ownerId
+            && incoming().weekId == existing().weekId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && (
+              // Action: Inline sales/commission/trade/cash/deductions/status edit
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'grossSales', 'commissionRate', 'tradeTakenIn', 'tradeNotes',
+                'cashWithdrawal', 'cashWithdrawalNotes', 'otherDeductions',
+                'deductionNotes', 'paymentStatus', 'paymentDate', 'paymentReference',
+                'notes', 'updatedAt'
+              ]) ||
+              // Action: Full vendor profile & ledger edit modal
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'vendorName', 'boothOrSpace', 'contactInfo', 'grossSales',
+                'commissionRate', 'tradeTakenIn', 'tradeNotes', 'cashWithdrawal',
+                'cashWithdrawalNotes', 'otherDeductions', 'deductionNotes',
+                'paymentStatus', 'paymentDate', 'paymentReference', 'notes',
+                'pin', 'sortOrder', 'updatedAt'
+              ]) ||
+              // Action: Update vendor portal PIN only
+              incoming().diff(existing()).affectedKeys().hasOnly(['pin', 'updatedAt'])
+            )
+            && get(/databases/$(database)/documents/users/$(userId)/weeks/$(weekId)).data.ownerId == request.auth.uid;
+          allow delete: if isOwner(userId)
+            && isValidWeekId(weekId)
+            && isValidId(vendorId)
+            && existing().ownerId == request.auth.uid
+            && get(/databases/$(database)/documents/users/$(userId)/weeks/$(weekId)).data.ownerId == request.auth.uid;
+        }
+      }
+    }
+  }
+}

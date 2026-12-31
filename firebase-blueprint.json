@@ -1,0 +1,347 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Private stall settings, VAT configuration, and owner lock PIN for a stall manager account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase UID of the stall owner."
+        },
+        "stallName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the collectibles stall."
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "description": "Name of the stall manager or owner."
+        },
+        "contactEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160,
+          "description": "Stall contact email shown on PDF statements."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Optional stall contact phone number."
+        },
+        "payoutDetails": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Standard payout method notes displayed on vendor statements."
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["£", "$", "€"],
+          "description": "Currency symbol used across the ledger and PDF exports."
+        },
+        "defaultCommissionRate": {
+          "type": "number",
+          "description": "Default stall commission percentage (0 to 100)."
+        },
+        "vatRate": {
+          "type": "number",
+          "description": "VAT rate percentage applied strictly to stall commission (0 to 100)."
+        },
+        "vatTreatment": {
+          "type": "string",
+          "enum": ["exclusive", "inclusive"],
+          "description": "Whether VAT is calculated exclusive of or inclusive within commission."
+        },
+        "ownerPin": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 8,
+          "pattern": "^[0-9]{4,8}$",
+          "description": "Optional stall-side lock screen PIN for switching between owner and vendor portal mode."
+        },
+        "rosterSeeded": {
+          "type": "boolean",
+          "description": "Sentinel flag ensuring default stall vendors are seeded at most once."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workspace was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workspace was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "stallName",
+        "ownerName",
+        "contactEmail",
+        "phone",
+        "payoutDetails",
+        "currency",
+        "defaultCommissionRate",
+        "vatRate",
+        "vatTreatment",
+        "ownerPin",
+        "rosterSeeded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VendorRosterItem": {
+      "title": "VendorRosterItem",
+      "description": "Persistent stall vendor roster template used to populate new weekly ledgers.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "vendorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "boothOrSpace": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "contactInfo": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "defaultCommissionRate": {
+          "type": "number"
+        },
+        "pin": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 8,
+          "pattern": "^$|^[0-9]{4,8}$"
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "vendorName",
+        "boothOrSpace",
+        "contactInfo",
+        "defaultCommissionRate",
+        "pin",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WeekLedger": {
+      "title": "WeekLedger",
+      "description": "Weekly ledger container tracking week metadata and VAT pot transfer status.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "year": {
+          "type": "number"
+        },
+        "weekNumber": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "vatSavedConfirmed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "year",
+        "weekNumber",
+        "notes",
+        "vatSavedConfirmed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VendorLedgerEntry": {
+      "title": "VendorLedgerEntry",
+      "description": "Individual vendor weekly sales, commission, trade-in stock intake, cash withdrawals, deductions, and payout record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "weekId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[0-9]{4}-W[0-9]{1,2}$"
+        },
+        "vendorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "boothOrSpace": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "contactInfo": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "grossSales": {
+          "type": "number"
+        },
+        "commissionRate": {
+          "type": "number"
+        },
+        "tradeTakenIn": {
+          "type": "number"
+        },
+        "tradeNotes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "cashWithdrawal": {
+          "type": "number"
+        },
+        "cashWithdrawalNotes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "otherDeductions": {
+          "type": "number"
+        },
+        "deductionNotes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["pending", "partial", "paid"]
+        },
+        "paymentDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "paymentReference": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "pin": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 8,
+          "pattern": "^$|^[0-9]{4,8}$"
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "weekId",
+        "vendorName",
+        "boothOrSpace",
+        "contactInfo",
+        "grossSales",
+        "commissionRate",
+        "tradeTakenIn",
+        "tradeNotes",
+        "cashWithdrawal",
+        "cashWithdrawalNotes",
+        "otherDeductions",
+        "deductionNotes",
+        "paymentStatus",
+        "paymentDate",
+        "paymentReference",
+        "notes",
+        "pin",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "Private stall workspace settings and VAT configuration owned strictly by userId."
+    },
+    "/users/{userId}/roster/{rosterId}": {
+      "schema": { "$ref": "#/entities/VendorRosterItem" },
+      "description": "Persistent vendor roster templates owned by userId."
+    },
+    "/users/{userId}/weeks/{weekId}": {
+      "schema": { "$ref": "#/entities/WeekLedger" },
+      "description": "Weekly ledger records indexed by ISO week key (YYYY-W##)."
+    },
+    "/users/{userId}/weeks/{weekId}/vendors/{vendorId}": {
+      "schema": { "$ref": "#/entities/VendorLedgerEntry" },
+      "description": "Individual vendor sales and payout records for a specific week."
+    }
+  }
+}
