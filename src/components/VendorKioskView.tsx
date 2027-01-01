@@ -44,7 +44,7 @@ export const VendorKioskView: React.FC<VendorKioskViewProps> = ({
         <div className="max-w-3xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <div className="inline-flex items-center gap-2.5 min-w-0">
             <img
-              src="/pwa-192x192.png"
+              src="/pwa-192x192.png?v=2"
               alt="Newtons Collectables logo"
               className="w-8 h-8 rounded-lg object-cover border border-white/15 shrink-0"
             />

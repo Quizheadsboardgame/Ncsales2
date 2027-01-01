@@ -53,7 +53,7 @@ export const PinLoginGate: React.FC<PinLoginGateProps> = ({
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
           <div className="inline-flex items-center gap-3 shrink-0">
             <img
-              src="/pwa-192x192.png"
+              src="/pwa-192x192.png?v=2"
               alt="Newtons Collectables logo"
               className="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0"
             />
@@ -74,7 +74,7 @@ export const PinLoginGate: React.FC<PinLoginGateProps> = ({
         <div className="max-w-[380px] w-full bg-[#11151E] border border-white/[0.09] rounded-2xl p-7 sm:p-8 shadow-[0_24px_80px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)]">
           <div className="flex items-center gap-3.5 mb-6">
             <img
-              src="/pwa-192x192.png"
+              src="/pwa-192x192.png?v=2"
               alt="NC Sales Ledger"
               className="w-12 h-12 rounded-xl object-cover border border-white/15 shadow-md shrink-0"
             />

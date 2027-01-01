@@ -555,7 +555,7 @@ export default function App() {
             className="inline-flex items-center gap-3 font-display text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 max-w-[230px] sm:max-w-[330px]"
           >
             <img
-              src="/pwa-192x192.png"
+              src="/pwa-192x192.png?v=2"
               alt="Newtons Collectables logo"
               className="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0"
             />
